@@ -1,4 +1,3 @@
-const functions = require("firebase-functions");
 const fetch = require("node-fetch");
 const { DateTime } = require("luxon");
 
@@ -92,10 +91,10 @@ async function getTeams() {
       `${URL_CONSTANTS.BASE}/${URL_CONSTANTS.COMPETITION_CODE}/${URL_CONSTANTS.TEAMS}`
     );
     const teamsWithEliminatedStatus = apiTeams.teams.map((team) => {
-      const { id, crestUrl, name, tla } = team;
+      const { id, crest, name, tla } = team;
       return {
         id,
-        crestUrl,
+        crestUrl: crest,
         name,
         tla,
         isEliminated: false,

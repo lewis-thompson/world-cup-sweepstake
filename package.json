@@ -8,6 +8,9 @@
     "install:all": "(cd functions && npm install) && (cd ../hosting && npm install) && (cd ../utils/local && npm install) && (cd ../player-entry && npm install)"
   },
   "devDependencies": {
-    "firebase-tools": "9.23.3"
+    "firebase-tools": "^15.17.0"
+  },
+  "dependencies": {
+    "firebase": "^12.13.0"
   }
 }

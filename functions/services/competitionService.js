@@ -30,16 +30,16 @@ async function getTeamsWithOutcomeData(isLiveRequest) {
         : fixture.status === "FINISHED"
     )
     .forEach((fixture) => {
-      const homeGoals = fixture.score.fullTime.homeTeam;
-      const awayGoals = fixture.score.fullTime.awayTeam;
+      const homeGoals = fixture.score.fullTime.home;
+      const awayGoals = fixture.score.fullTime.away;
 
       // Full time score includes penalty shootout.
       // Shootout goals do not count towards total.
       if (fixture.score.duration === "PENALTY_SHOOTOUT") {
         teamsWithOutcomeData[fixture.homeTeam.name].goals +=
-          homeGoals - fixture.score.penalties.homeTeam;
+          homeGoals - fixture.score.penalties.home;
         teamsWithOutcomeData[fixture.awayTeam.name].goals +=
-          awayGoals - fixture.score.penalties.awayTeam;
+          awayGoals - fixture.score.penalties.away;
       } else {
         teamsWithOutcomeData[fixture.homeTeam.name].goals += homeGoals;
         teamsWithOutcomeData[fixture.awayTeam.name].goals += awayGoals;
@@ -51,9 +51,9 @@ async function getTeamsWithOutcomeData(isLiveRequest) {
       } else if (awayGoals > homeGoals) {
         teamsWithOutcomeData[fixture.awayTeam.name].wins++;
         teamsWithOutcomeData[fixture.homeTeam.name].losses++;
-      } else if (fixture.score.penalties.homeTeam) {
-        const homePenaltyGoals = fixture.score.penalties.homeTeam;
-        const awayPenaltyGoals = fixture.score.penalties.awayTeam;
+      } else if (fixture.score.penalties.home) {
+        const homePenaltyGoals = fixture.score.penalties.home;
+        const awayPenaltyGoals = fixture.score.penalties.away;
 
         if (homePenaltyGoals > awayPenaltyGoals) {
           teamsWithOutcomeData[fixture.homeTeam.name].wins++;

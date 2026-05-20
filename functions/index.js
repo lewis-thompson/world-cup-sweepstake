@@ -1,9 +1,7 @@
 const express = require("express");
 const boolParser = require("express-query-boolean");
-const functions = require("firebase-functions");
+const { onRequest } = require("firebase-functions/v2/https");
 const cors = require("cors")({ origin: true });
-
-process.env.API_KEY = functions.config().footballapi.key;
 
 const FUNCTION_NAME = "api";
 const app = express();
@@ -28,4 +26,4 @@ app.get("/ping", (_, response) => {
   response.send("pong");
 });
 
-exports[FUNCTION_NAME] = functions.https.onRequest(app);
+exports[FUNCTION_NAME] = onRequest({ invoker: "public" }, app);

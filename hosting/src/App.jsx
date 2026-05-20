@@ -10,9 +10,8 @@ const App = () => {
   return (
     <div className="App">
       <header className="App-header">
-        <h1>Scott Logic Newcastle's Euro 2024 Sweepstake</h1>
+        <h1>Scott Logic's World Cup 2026 Sweepstake</h1>
       </header>
-
       <BrowserRouter>
         <Switch>
           <Route path="/admin">

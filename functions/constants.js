@@ -1,7 +1,7 @@
 const COMPETITION_API = {
   URL: {
-    BASE: "https://api.football-data.org/v2/competitions",
-    COMPETITION_CODE: "2018",
+    BASE: "https://api.football-data.org/v4/competitions",
+    COMPETITION_CODE: "WC",
     FIXTURES: "matches",
     TEAMS: "teams",
   },
