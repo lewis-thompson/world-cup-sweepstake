@@ -3,6 +3,16 @@ import classnames from "classnames";
 import "./AdminComponent.css";
 import TeamAdminComponent from "./TeamAdminComponent";
 
+const COMPETITIONS = [
+  "General",
+  "Newcastle",
+  "Leeds",
+  "Bristol",
+  "London",
+  "Edinburgh",
+  "Glasgow",
+];
+
 const AdminComponent = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [name, setName] = useState("");
@@ -13,6 +23,10 @@ const AdminComponent = () => {
   const [outcomeTeam1, setOutcomeTeam1] = useState("");
   const [outcomeTeam2, setOutcomeTeam2] = useState("");
   const [outcomeTeam3, setOutcomeTeam3] = useState("");
+  const [selectedCompetitions, setSelectedCompetitions] = useState([
+    "General",
+  ]);
+  const [activeCompetition, setActiveCompetition] = useState("General");
   const [isValid, setIsValid] = useState(false);
   const [players, setPlayers] = useState([]);
 
@@ -63,6 +77,7 @@ const AdminComponent = () => {
     outcomeTeam1,
     outcomeTeam2,
     outcomeTeam3,
+    selectedCompetitions,
   ]);
 
   const onSubmit = async () => {
@@ -76,6 +91,7 @@ const AdminComponent = () => {
         body: JSON.stringify({
           name,
           goalsPredicted: Number(goals),
+          competitions: selectedCompetitions,
           teams: {
             goals: [goalTeam1, goalTeam2],
             outcomes: [outcomeTeam1, outcomeTeam2, outcomeTeam3],
@@ -84,6 +100,7 @@ const AdminComponent = () => {
       });
       setName("");
       setGoals("");
+      setSelectedCompetitions(["General"]);
       loadData();
     } catch (error) {
       console.log(error);
@@ -92,8 +109,25 @@ const AdminComponent = () => {
   };
 
   const checkIsValid = () => {
-    setIsValid(name.length !== 0 && checkGoals() && checkTeamsIsUnique());
+    setIsValid(
+      name.length !== 0 &&
+      checkGoals() &&
+      checkTeamsIsUnique() &&
+      selectedCompetitions.length > 0
+    );
   };
+
+  const getPlayerCompetitions = (player) => {
+    if (!Array.isArray(player.competitions) || player.competitions.length === 0) {
+      return ["General"];
+    }
+    return player.competitions;
+  };
+
+  const getFilteredPlayers = () =>
+    players.filter((player) =>
+      getPlayerCompetitions(player).includes(activeCompetition)
+    );
 
   const checkTeamsIsUnique = () => {
     let teamArray = [
@@ -114,7 +148,9 @@ const AdminComponent = () => {
     return (
       <select value={value} onChange={onChange}>
         {Object.keys(teams).map((key) => (
-          <option value={key}>{key}</option>
+          <option key={key} value={key}>
+            {key}
+          </option>
         ))}
       </select>
     );
@@ -168,6 +204,19 @@ const AdminComponent = () => {
     });
   };
 
+  const onCompetitionsChange = ({ target }) => {
+    const competition = target.value;
+
+    if (target.checked) {
+      setSelectedCompetitions([...selectedCompetitions, competition]);
+      return;
+    }
+
+    setSelectedCompetitions(
+      selectedCompetitions.filter((selected) => selected !== competition)
+    );
+  };
+
   return (
     <div className={getAdminClassNames()}>
       <div className="content">
@@ -184,6 +233,22 @@ const AdminComponent = () => {
             value={goals}
             onChange={({ target }) => setGoals(target.value)}
           />
+        </div>
+        <div className="form-block competitions-form-block">
+          <label>Competitions: </label>
+          <div className="competitions-checkbox-group">
+            {COMPETITIONS.map((competition) => (
+              <label key={competition} className="competition-checkbox">
+                <input
+                  type="checkbox"
+                  value={competition}
+                  checked={selectedCompetitions.includes(competition)}
+                  onChange={onCompetitionsChange}
+                />
+                <span>{competition}</span>
+              </label>
+            ))}
+          </div>
         </div>
         <div className="form-block">
           <label>Goal team 1: </label>
@@ -218,6 +283,50 @@ const AdminComponent = () => {
         </div>
         <div className="form-block">
           <button onClick={selectTeams}>Pick teams</button>
+        </div>
+
+        <div className="competition-filter-bar">
+          {COMPETITIONS.map((competition) => (
+            <button
+              key={competition}
+              type="button"
+              className={classnames("competition-filter-button", {
+                selected: competition === activeCompetition,
+              })}
+              onClick={() => setActiveCompetition(competition)}
+            >
+              {competition}
+            </button>
+          ))}
+        </div>
+
+        <div className="filtered-players-table">
+          <h2>{activeCompetition} Players</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Total Goals</th>
+                <th>Competitions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {getFilteredPlayers().map((player, index) => (
+                <tr key={player.name}>
+                  <td>{index + 1}</td>
+                  <td>{player.name}</td>
+                  <td>{player.goalsPredicted}</td>
+                  <td>{getPlayerCompetitions(player).join(", ")}</td>
+                </tr>
+              ))}
+              {getFilteredPlayers().length === 0 && (
+                <tr>
+                  <td colSpan="4">No players in this competition yet.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
       <TeamAdminComponent teams={teams} onReload={loadData} />

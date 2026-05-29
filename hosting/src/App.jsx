@@ -1,5 +1,5 @@
 import React from "react";
-import { Route, Switch, BrowserRouter } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 import AdminComponent from "./components/AdminComponent";
 import Dashboard from "./components/Dashboard";
@@ -13,14 +13,10 @@ const App = () => {
         <h1>Scott Logic's World Cup 2026 Sweepstake</h1>
       </header>
       <BrowserRouter>
-        <Switch>
-          <Route path="/admin">
-            <AdminComponent />
-          </Route>
-          <Route path="/">
-            <Dashboard />
-          </Route>
-        </Switch>
+        <Routes>
+          <Route path="/admin" element={<AdminComponent />} />
+          <Route path="/" element={<Dashboard />} />
+        </Routes>
       </BrowserRouter>
     </div>
   );

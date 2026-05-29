@@ -10,3 +10,57 @@
 .form-block {
   padding: 5px;
 }
+
+.competitions-form-block {
+  text-align: center;
+}
+
+.competitions-form-block label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.competitions-checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 14px;
+}
+
+.competition-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.competition-checkbox input {
+  margin: 0;
+}
+
+.competition-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 5px;
+}
+
+.competition-filter-button {
+  border: 1px solid #777;
+  background: #f7f7f7;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.competition-filter-button.selected {
+  background: #174069;
+  border-color: #174069;
+  color: #fff;
+}
+
+.filtered-players-table {
+  padding: 10px 5px;
+}
+
+.filtered-players-table h2 {
+  margin-bottom: 6px;
+}

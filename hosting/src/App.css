@@ -15,15 +15,23 @@
 } */
 
 .team-eliminated,
-.team-eliminated > td,
-.player-eliminated > td {
+.team-eliminated>td,
+.player-eliminated>td {
   background: lightgray;
 }
 
 .team-highlighted,
-.team-highlighted > td {
+.team-highlighted>td {
   background: #eb7c45 !important;
   color: white;
+}
+
+.prize-position>td {
+  background: #bfe9c8;
+}
+
+.manual-highlight>td {
+  background: #ffe58f !important;
 }
 
 td {
@@ -55,6 +63,33 @@ td {
 
 .left {
   width: 75%;
+}
+
+.competition-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 14px 0 12px;
+}
+
+.competition-filter-button {
+  border: 1px solid #174069;
+  background: #fff;
+  color: #174069;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.competition-filter-button:hover {
+  background: #f3f7fb;
+}
+
+.competition-filter-button.selected {
+  background: #2bb3bb;
+  border-color: #2bb3bb;
+  color: #0f3e4a;
 }
 
 @media (max-width: 1450px) {

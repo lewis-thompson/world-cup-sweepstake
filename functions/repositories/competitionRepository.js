@@ -13,8 +13,10 @@ const lastLookupRef = db.collection("competition").doc("lastLookup");
 /*** Private Methods ***/
 
 async function fetchWithAuthHeader(url) {
+  const apiKey = getApiKey();
+
   const response = await fetch(url, {
-    headers: { "X-Auth-Token": process.env.API_KEY },
+    headers: { "X-Auth-Token": apiKey },
   });
   if (!response.ok) {
     throw new Error(
@@ -24,6 +26,18 @@ async function fetchWithAuthHeader(url) {
   const responseData = await response.json();
 
   return responseData;
+}
+
+function getApiKey() {
+  const apiKey = process.env.API_KEY || process.env.FOOTBALLAPI_KEY;
+
+  if (!apiKey) {
+    throw new Error(
+      "Missing football-data API key. Set the API_KEY environment variable (or FOOTBALLAPI_KEY)."
+    );
+  }
+
+  return apiKey;
 }
 
 async function getLastApiLookupTime() {
@@ -50,7 +64,7 @@ async function getFixtures() {
   const lastApiLookup = await getLastApiLookupTime();
   const minutesSinceLastLookup = lastApiLookup
     ? DateTime.utc().diff(DateTime.fromISO(lastApiLookup), "minutes").toObject()
-        .minutes
+      .minutes
     : null;
 
   if (!minutesSinceLastLookup || minutesSinceLastLookup > 1) {

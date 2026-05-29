@@ -37,7 +37,7 @@ The data is served by: http://api.football-data.org/ which will be updated durin
 ## Running Locally
 
 ### Setting up the code
-
+T
 1. Clone this repository.
 2. Run `npm install` in the root.
 3. Install the firebase cli with `npm install -g firebase-tools@9.23.3` enabling global use of the firebase command. Later versions currently have breaking changes.

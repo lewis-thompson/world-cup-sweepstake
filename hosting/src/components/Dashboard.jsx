@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { DateTime } from "luxon";
+import classnames from "classnames";
 
 import PlayerTable from "./PlayerTable";
 import CompetitionTable from "./CompetitionTable";
@@ -8,7 +9,27 @@ import ErrorWrapper from "./Error";
 
 import RefreshIcon from "../images/RefreshIcon.svg";
 
-const ENTRY_FEE = 1;
+const ENTRY_FEE = 2;
+
+const COMPETITIONS = [
+  "General",
+  "Newcastle",
+  "Leeds",
+  "Bristol",
+  "London",
+  "Edinburgh",
+  "Glasgow",
+];
+
+const COMPETITION_HIGHLIGHT_RANKS = {
+  General: [],
+  Newcastle: [],
+  Leeds: [],
+  Bristol: [],
+  London: [],
+  Edinburgh: [],
+  Glasgow: [],
+};
 
 const Dashboard = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -17,6 +38,7 @@ const Dashboard = () => {
   const [fixtures, setFixtures] = useState([]);
   const [teams, setTeams] = useState({});
   const [error, setError] = useState(undefined);
+  const [activeCompetition, setActiveCompetition] = useState("General");
 
   const getData = async (url, setFunc, mapFunc) => {
     const response = await fetch(url);
@@ -59,13 +81,39 @@ const Dashboard = () => {
     });
   };
 
-  const getPrizePool = () => {
-    const totalCash = players.length * ENTRY_FEE;
+  const getPrizePool = (playerCount) => {
+    const totalCash = playerCount * ENTRY_FEE;
+
+    if (playerCount <= 4) {
+      return {
+        first: totalCash.toFixed(2),
+      };
+    }
+
+    if (playerCount <= 8) {
+      return {
+        first: (totalCash * 0.8).toFixed(2),
+        last: (totalCash * 0.2).toFixed(2),
+      };
+    }
+
     return {
       first: (totalCash * 0.6).toFixed(2),
       middle: (totalCash * 0.2).toFixed(2),
       last: (totalCash * 0.2).toFixed(2),
     };
+  };
+
+  const getPrizePoolSummary = (playerCount, currentPrizePool) => {
+    if (playerCount <= 4) {
+      return `First: £${currentPrizePool.first}`;
+    }
+
+    if (playerCount <= 8) {
+      return `First: £${currentPrizePool.first} - Last: £${currentPrizePool.last}`;
+    }
+
+    return `First: £${currentPrizePool.first} - Middle: £${currentPrizePool.middle} - Last: £${currentPrizePool.last}`;
   };
 
   const reloadData = () => {
@@ -75,6 +123,18 @@ const Dashboard = () => {
   };
 
   const toggleLiveData = () => setIsLiveData(!isLiveData);
+
+  const getPlayerCompetitions = (player) => {
+    if (!Array.isArray(player.competitions) || player.competitions.length === 0) {
+      return ["General"];
+    }
+    return player.competitions;
+  };
+
+  const getFilteredPlayers = () =>
+    players.filter((player) =>
+      getPlayerCompetitions(player).includes(activeCompetition)
+    );
 
   const onTeamHover = (team) => {
     const newTeams = { ...teams };
@@ -87,6 +147,14 @@ const Dashboard = () => {
   useEffect(() => {
     loadData(isLiveData);
   }, [isLiveData]);
+
+  const filteredPlayers = getFilteredPlayers();
+  const prizePool = getPrizePool(filteredPlayers.length);
+  const prizePoolSummary = getPrizePoolSummary(
+    filteredPlayers.length,
+    prizePool
+  );
+  const highlightedRanks = COMPETITION_HIGHLIGHT_RANKS[activeCompetition] || [];
 
   return (
     <div className="Dashboard">
@@ -125,16 +193,31 @@ const Dashboard = () => {
             </div>
           </div>
           <div className="left">
-            <div className="prize-pool">
-              <h2>Current Prize Pool</h2>
-              <p>
-                First: &pound;{getPrizePool().first} - Middle: &pound;
-                {getPrizePool().middle} - Last: &pound;
-                {getPrizePool().last}
-              </p>
-            </div>
             <MatchInfo matches={fixtures} onHover={onTeamHover} teams={teams} />
-            <PlayerTable rows={players} teams={teams} onHover={onTeamHover} />
+            <div className="competition-filter-bar">
+              {COMPETITIONS.map((competition) => (
+                <button
+                  key={competition}
+                  type="button"
+                  className={classnames("competition-filter-button", {
+                    selected: competition === activeCompetition,
+                  })}
+                  onClick={() => setActiveCompetition(competition)}
+                >
+                  {competition}
+                </button>
+              ))}
+            </div>
+            <div className="prize-pool">
+              <h2>{activeCompetition} Prize Pool</h2>
+              <p>{prizePoolSummary}</p>
+            </div>
+            <PlayerTable
+              rows={filteredPlayers}
+              teams={teams}
+              onHover={onTeamHover}
+              highlightedRanks={highlightedRanks}
+            />
           </div>
           <CompetitionTable
             rows={getTeamsAsArray(teams)}
