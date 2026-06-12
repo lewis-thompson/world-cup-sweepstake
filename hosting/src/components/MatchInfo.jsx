@@ -47,10 +47,10 @@ const UpcomingMatches = ({ matches, teams, onHover }) => {
         {displayMatchScore(match.status) ? (
           <div className="match-score">
             <div className="match-goals match-goals-home">
-              {match.score.fullTime.homeTeam}
+              {match.score.fullTime.home}
             </div>
             <div className="match-goals match-goals-away">
-              {match.score.fullTime.awayTeam}
+              {match.score.fullTime.away}
             </div>
           </div>
         ) : (
