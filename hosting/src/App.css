@@ -34,6 +34,12 @@
   background: #ffe58f !important;
 }
 
+.prize-position>td.team-eliminated,
+.manual-highlight>td.team-eliminated {
+  background: #e98f8f !important;
+  color: #5c0d0d;
+}
+
 td {
   cursor: default;
 }

@@ -51,7 +51,7 @@ async function getTeamsWithOutcomeData(isLiveRequest) {
       } else if (awayGoals > homeGoals) {
         teamsWithOutcomeData[fixture.awayTeam.name].wins++;
         teamsWithOutcomeData[fixture.homeTeam.name].losses++;
-      } else if (fixture.score.penalties.home) {
+      } else if (fixture.score.penalties) {
         const homePenaltyGoals = fixture.score.penalties.home;
         const awayPenaltyGoals = fixture.score.penalties.away;
 
